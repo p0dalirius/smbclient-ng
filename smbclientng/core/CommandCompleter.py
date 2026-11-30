@@ -263,19 +263,16 @@ class CommandCompleter(object):
                         # Autocomplete local_directory
                         if "local_directory" in self.commands[command]["autocomplete"]:
                             # Choose directory
-                            path = ""
-                            if os.path.sep in remainder.strip():
-                                path = path.split(os.path.sep)[:-1]
-                                path = os.path.sep.join(path)
-                            # Current dir
-                            if len(path.strip()) == 0:
-                                path = "."
-                            #
-                            directory_contents = os.listdir(path=path + os.path.sep)
+                            path = os.path.dirname(typed.strip())
+                            # List the typed directory, or the current dir if none
+                            try:
+                                directory_contents = os.listdir(path=(path or "."))
+                            except OSError:
+                                directory_contents = []
                             matching_entries = []
                             for entry in directory_contents:
                                 if entry not in [".", ".."]:
-                                    entry_path = path + os.path.sep + entry
+                                    entry_path = os.path.join(path, entry)
                                     if os.path.isdir(entry_path):
                                         matching_entries.append(
                                             entry_path + os.path.sep
@@ -288,19 +285,16 @@ class CommandCompleter(object):
                         # Autocomplete local_file
                         if "local_file" in self.commands[command]["autocomplete"]:
                             # Choose file
-                            path = ""
-                            if os.path.sep in remainder.strip():
-                                path = path.split(os.path.sep)[:-1]
-                                path = os.path.sep.join(path)
-                            # Current dir
-                            if len(path.strip()) == 0:
-                                path = "."
-                            #
-                            directory_contents = os.listdir(path=(path + os.path.sep))
+                            path = os.path.dirname(typed.strip())
+                            # List the typed directory, or the current dir if none
+                            try:
+                                directory_contents = os.listdir(path=(path or "."))
+                            except OSError:
+                                directory_contents = []
                             matching_entries = []
                             for entry in directory_contents:
                                 if entry not in [".", ".."]:
-                                    entry_path = path + os.path.sep + entry
+                                    entry_path = os.path.join(path, entry)
                                     if not os.path.isdir(entry_path):
                                         matching_entries.append(entry_path)
                             #
